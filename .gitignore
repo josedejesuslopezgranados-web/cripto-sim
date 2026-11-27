@@ -1,0 +1,9 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+config.toml
+frontend/node_modules/
+notebooks/_prueba_local/
+frontend/*.tsbuildinfo

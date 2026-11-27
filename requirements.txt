@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+websockets>=12      # tiempo real (WebSocket) en uvicorn
+httpx>=0.27
+numpy>=1.26
+scikit-learn>=1.3   # bosque aleatorio y gradient boosting
+# solo para ejecutar las pruebas:
+pytest>=8
+pandas>=2           # referencia independiente para probar los indicadores

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080b12">
+<title>Cripto-Sim · Trading con machine learning · Binance Testnet</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="simbar" role="status">
+  <strong>SIMULACIÓN</strong>
+  <span class="long">Capital virtual local · datos públicos de Binance · órdenes solo en la cuenta de PRÁCTICA (Binance Spot Testnet), nunca dinero real</span>
+  <span class="short">Datos de Binance · cuenta de práctica</span>
+  <span id="synthetic" class="synthetic hidden">DATOS SINTÉTICOS DE PRUEBA</span>
+  <span id="liveflag" class="synthetic hidden"></span>
+</div>
+
+<section id="login" class="login hidden">
+  <form id="loginForm" class="card glow login-card">
+    <div class="brand" id="loginBrand"></div>
+    <div>
+      <h2>Acceso al panel</h2>
+      <p class="muted">Trading automatizado con machine learning sobre la cuenta de práctica de Binance. Introduce la contraseña local del dashboard.</p>
+    </div>
+    <label>Contraseña <input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Entrar</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</section>
+
+<div id="app" class="layout hidden">
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <div class="brand" id="brand"></div>
+    <div class="nav-group">Panel</div>
+    <button data-tab="resumen" data-icon="home" class="active">Panel general</button>
+    <button data-tab="cuenta" data-icon="wallet">Cuenta Binance</button>
+    <div class="nav-group">Trading</div>
+    <button data-tab="mercado" data-icon="candles">Mercado</button>
+    <button data-tab="operaciones" data-icon="list">Operaciones</button>
+    <div class="nav-group">Agente de IA</div>
+    <a class="navlink" href="/agente/" id="agentLink">Agente de IA (React)</a>
+    <div class="nav-group">Inteligencia</div>
+    <button data-tab="modelo" data-icon="brain">Modelos ML</button>
+    <button data-tab="red" data-icon="network">Red neuronal 3D</button>
+    <button data-tab="laboratorio" data-icon="flask">Laboratorio</button>
+    <div class="nav-group">Sistema</div>
+    <button data-tab="datos" data-icon="database">Datos y errores</button>
+    <button data-tab="reporte" data-icon="file">Reporte</button>
+    <button data-tab="ajustes" data-icon="gear">Configuración</button>
+    <div class="nav-foot">
+      <div class="nav-status" id="navStatus"></div>
+      <button id="logout" class="link">Cerrar sesión</button>
+    </div>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+    <header class="pagehead">
+      <button class="btn sm menu-btn" id="menuBtn" aria-label="Menú">☰</button>
+      <div class="titles"><h1 id="pageTitle"></h1><p id="pageSub"></p></div>
+      <div class="topstatus" id="topstatus"></div>
+    </header>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="card modal-card">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody" class="stack tight"></div>
+    <div class="row end">
+      <button id="modalCancel" class="btn">Cancelar</button>
+      <button id="modalOk" class="btn danger">Confirmar</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

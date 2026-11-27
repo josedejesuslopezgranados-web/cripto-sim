@@ -1,0 +1,129 @@
+# Configuración de ejemplo de Cripto-Sim. Copia este archivo como config.toml para cambiarla.
+# No contiene secretos: los datos de mercado son PÚBLICOS de Binance. Las claves de la cuenta de
+# práctica van aparte, en data/binance_testnet_claves.env.
+# Muchos valores también se pueden cambiar desde el dashboard (Configuración).
+
+[app]
+host = "127.0.0.1"        # solo esta computadora. NO uses 0.0.0.0 sin leer docs/ACCESO_MOVIL.md
+port = 8765
+data_dir = "data"          # base de datos SQLite, modelos y hash de la contraseña
+allowed_origins = []       # p. ej. ["http://100.101.102.103:8765"] para acceso privado por Tailscale
+session_hours = 12
+
+[binance]                 # datos públicos de mercado (sin claves)
+spot_base_url = "https://api.binance.com"
+futures_base_url = "https://fapi.binance.com"
+timeout_s = 10
+
+[collector]
+spot_symbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+futures_symbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+interval = "5m"            # 1m 5m 15m 30m 60m
+poll_seconds = 15
+stale_seconds = 90         # sin datos durante este tiempo -> datos caducados -> se bloquean entradas
+history_days = 30
+
+[capital]                  # capital VIRTUAL; no es dinero real
+initial_usdt = 1000
+spot_allocation = 0.5
+futures_allocation = 0.5   # spot + futuros = 1.0 (el capital no se duplica)
+
+[risk]
+entry_budget_usdt = 10     # nominal + comisión estimada de entrada
+leverage = 3               # en futuros reduce el margen; NO multiplica el nominal
+max_open_positions = 6
+max_positions_per_symbol = 1
+max_exposure_usdt = 200
+risk_per_trade_pct = 1.0
+daily_loss_limit_enabled = false
+daily_loss_limit_usdt = 30
+
+[execution]
+slippage_bps = 5
+fallback_spread_bps = 4
+spot_fee_rate_fallback = 0.001      # comisión taker supuesta (Binance spot estándar)
+futures_fee_rate_fallback = 0.0005   # comisión taker supuesta (Binance futuros estándar)
+max_spread_bps = 30
+backtest_funding_bps_per_8h = 1.0
+
+[strategy]
+policy_spot = "rules"       # rules | neural
+policy_futures = "rules"
+ma_fast = 12
+ma_slow = 48
+atr_period = 14
+stop_atr = 1.5
+target_atr = 2.5
+max_hold_bars = 24
+exit_on_signal_change = true
+neural_fallback_rules = false  # true: si la red no está lista, decide la estrategia de reglas (se indica en pantalla)
+
+[model]
+scope = "market_type"       # market_type (un modelo spot y otro futuros) | symbol
+horizon_bars = 12
+event_threshold = 0.004
+hidden = [64, 32, 16]       # capas ocultas de la red profunda
+ensemble = 3                # nº de redes con semillas distintas que se promedian
+dropout = 0.1               # apagado aleatorio de neuronas durante el entrenamiento
+zoo = ["logistica", "red_profunda", "bosque_aleatorio", "gradient_boosting"]  # se elige en validación
+rf_trees = 150
+gb_iter = 200
+epochs = 150
+lr = 0.003
+l2 = 0.0001
+batch_size = 256
+patience = 15
+seed = 42
+train_frac = 0.70
+val_frac = 0.15
+min_train_samples = 1500
+promotion_min_logloss_improvement = 0.005
+promotion_min_test_samples = 400
+p_enter = 0.55
+p_margin = 0.10
+auto_train_hours = 0        # >0 entrena candidatos periódicamente
+auto_promote = false        # true: un candidato que CUMPLE C1–C5 pasa a activo solo (queda en auditoría)
+
+[automation]
+autostart_on_connect = false   # la autorización real se da en el dashboard (escribiendo AUTORIZO)
+
+[live]                        # Cuenta de PRÁCTICA Binance Spot Testnet. Ver docs/CUENTA_REAL.md
+venue = "binance_testnet"
+demo_max_daily_usdt = 1000.0  # tope de compras por día (UTC)
+demo_max_open_usdt = 200.0    # tope de USDT comprometidos a la vez
+demo_symbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+order_usdt = 10.0             # USDT por compra
+auto_activate_demo = false    # true: con claves de práctica configuradas, activa sola la inversión en demo
+reanudar_tras_freno = false         # true: al arrancar reanuda una pausa automática si no hay órdenes con estado desconocido
+research_hours = 6            # cada cuántas horas investiga el investigador automático (0 = solo manual)
+
+[agent]                       # Agente de IA (proyecto final). Límites de riesgo solo editables aquí: ni el dashboard ni el LLM los cambian.
+fuente = "mexc"               # mexc (protocolo) | binance — solo datos públicos
+simbolos = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT", "DOGEUSDT", "TRXUSDT",
+            "LTCUSDT", "LINKUSDT", "DOTUSDT", "AVAXUSDT", "XLMUSDT", "BCHUSDT", "ATOMUSDT"]
+capital = 50000.0             # capital Paper inicial (USDT)
+costo = 0.0                   # costo por compra o venta (0.0 %, protocolo sección 15)
+deslizamiento_bps = 5.0       # supuesto documentado de deslizamiento en contra (0.05 %)
+exposicion_max = 0.95         # fracción máxima del patrimonio invertida (se reparte entre los símbolos)
+perdida_diaria_max_pct = 3.0  # al alcanzarla se bloquean nuevas compras ese día
+antiguedad_max_horas = 30.0   # antigüedad máxima de la última vela diaria cerrada
+minutos_entre_revisiones = 15
+max_fallos_seguidos = 3       # el agente se pausa solo al llegar
+dias_historia = 1700
+usar_llm = true
+llm_obligatorio = true       # false: si Ollama no responde, decide el modelo sin LLM (queda registrado)
+autoarranque = false          # true: el agente se inicia solo al arrancar el servidor (una detención manual prevalece)
+practica_automatica = false   # true: al arrancar ejecuta la práctica de los activos que aún no tienen modelo aprobado
+replay_automatico = false     # true: al terminar la práctica ejecuta la comparación histórica de cada activo
+replay_llm_simbolos = ["BTCUSDT"]  # activos cuyo replay consulta al LLM (una consulta por día)
+descargar_modelo_llm = true   # si Ollama está instalado y falta el modelo, lo descarga solo
+llm_model = "llama3.2:3b"     # modelo de Ollama (local)
+# si la descarga del modelo principal falla, se prueban estos (espejos de Hugging Face, también locales)
+llm_modelos_alternativos = ["hf.co/bartowski/Llama-3.2-3B-Instruct-GGUF:Q4_K_M", "qwen2.5:3b", "hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M", "llama3.2:1b"]
+max_posiciones = 6
+racha_perdidas_max = 3
+drawdown_max_pct = 10.0
+llm_timeout_s = 60
+dimensionado = "volatilidad"  # volatilidad: más peso a los activos menos volátiles | igual
+contexto_mercado = true       # el LLM recibe régimen de BTC, amplitud, miedo/codicia e historial del modelo
+ollama_url = "http://127.0.0.1:11434"
